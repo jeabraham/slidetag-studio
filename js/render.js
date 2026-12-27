@@ -21,7 +21,7 @@ function nearestPure(r, g, b) {
 }
 
 /** Floyd-Steinberg (serpentine) into the panel gamut. lambda > 0 trades detail for compressibility. */
-export function dither(rgba, { strength = 0.9, lambda = 0, contrast = 1, saturation = 1.15 } = {}) {
+export function dither(rgba, { strength = 0.9, lambda = 0, brightness = 1, contrast = 1, saturation = 1.15 } = {}) {
   const buf = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     let r = rgba[4 * i], g = rgba[4 * i + 1], b = rgba[4 * i + 2];
@@ -29,6 +29,7 @@ export function dither(rgba, { strength = 0.9, lambda = 0, contrast = 1, saturat
     r = r * a + 255 * (1 - a); g = g * a + 255 * (1 - a); b = b * a + 255 * (1 - a); // transparent = paper white
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
     r = l + (r - l) * saturation; g = l + (g - l) * saturation; b = l + (b - l) * saturation;
+    r *= brightness; g *= brightness; b *= brightness;
     r = 128 + (r - 128) * contrast; g = 128 + (g - 128) * contrast; b = 128 + (b - 128) * contrast;
     for (let c = 0; c < 3; c++) {
       const v = Math.min(255, Math.max(0, [r, g, b][c])) / 255;
