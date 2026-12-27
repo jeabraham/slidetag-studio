@@ -248,14 +248,20 @@ async function send() {
   const tag = new Tag((line) => { log.textContent += line + '\n'; log.scrollTop = log.scrollHeight; });
   $('#sendBar').classList.add('sending');
   try {
-    const good = await tag.sendSlideshow(ready.map((s) => ({ idx: fromB64(s.idx) })), { chunk: +settings.chunk || 180,
+    const good = await tag.sendSlideshow(ready.map((s) => ({ idx: fromB64(s.idx), frame: s.i + 1 })), { chunk: Number(settings.chunk),
       onProgress: (f, text) => { $('#progressFill').style.width = `${Math.round(f * 100)}%`; $('#sendText').textContent = text; } });
-    toast(good === ready.length ? `All ${good} frames are on your keys` : `${good} of ${ready.length} frames saved. See the log.`);
+    toast(`All ${good} frames are on your keys`);
   } catch (e) {
-    toast(e.name === 'NotFoundError' ? 'No tag chosen. Press its button and try again.' : `Send failed: ${e.message}`);
-    tag.disconnect();
+    if (e.name === 'NotFoundError') toast('No tag chosen. Press its button and try again.');
+    else {
+      if (!log.textContent.includes('Send stopped:')) log.textContent += `Send stopped: ${e.message}\n`;
+      $('#sendLog').open = true;
+      $('#sendLog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('Send stopped. See the Send log for details.');
+    }
+  } finally {
+    $('#sendBar').classList.remove('sending'); $('#sendText').textContent = 'Send to keys';
   }
-  $('#sendBar').classList.remove('sending'); $('#sendText').textContent = 'Send to keys';
 }
 
 // ---------- settings ----------
@@ -316,7 +322,7 @@ async function boot() {
   $('#settingsForm').onsubmit = saveSettings;
   $('#closeSettings').onclick = () => $('#settings').close();
   $('#locate').onclick = locate;
-  $('#sendBar').onclick = () => !busy && send();
+  $('#sendBar').onclick = () => !busy && !$('#sendBar').classList.contains('sending') && send();
   $('#day').onchange = async (e) => { day = e.target.value; await refreshAll(); };
   if (!supported()) $('#nobt').hidden = false;
   for (let i = 0; i < COUNT; i++) {

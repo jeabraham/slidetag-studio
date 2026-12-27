@@ -25,6 +25,9 @@ six-ink image after it has been fitted to the tag's storage limit; the physical 
 are resized and compressed to fit browser storage, so extreme zoom may reveal some softness.
 
 **Sending replaces every photo on the tag.** Find My pairing is not touched.
+If sending stops, the **Send log** below the frame code opens with the failed step and the number of frames the tag
+acknowledged. The wipe may already have happened. The app spaces Bluetooth writes to reduce dropped data; transfer can
+take several minutes.
 
 ## Privacy
 
