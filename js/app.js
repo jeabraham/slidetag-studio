@@ -19,7 +19,7 @@ let slots = store.get('sts.slots', null) || Array.from({ length: COUNT }, (_, i)
 let current = 0, day = 'today', facts = null, busy = false;
 const photos = {}; // slot -> ImageBitmap (rebuilt from stored data URLs)
 const PHOTO_CODE = TEMPLATES.find((t) => t.id === 'photo').code;
-const PHOTO_DEFAULTS = { zoom: 1, x: 0, y: 0, brightness: 1, contrast: 1, saturation: 1 };
+const PHOTO_DEFAULTS = { zoom: 1, x: 0, y: 0, brightness: 1, contrast: 1, saturation: 1, mode: 'photo' };
 const photoInputs = { zoom: '#photoZoom', x: '#photoX', y: '#photoY', brightness: '#photoBrightness',
   contrast: '#photoContrast', saturation: '#photoSaturation' };
 const revisions = Array(COUNT).fill(0), timers = Array(COUNT), pending = new Set();
@@ -55,7 +55,10 @@ async function render(i, revision) {
     photoEdit: { ...PHOTO_DEFAULTS, ...s.photoEdit } };
   const out = await runCode(s.code, data, s.caption);
   if (revision !== revisions[i]) return;
-  const r = fit(new Uint8ClampedArray(out.art), new Uint8ClampedArray(out.ink), out.dither || {});
+  const options = { ...out.dither };
+  delete options.mode;
+  if (s.code === PHOTO_CODE && data.photo) options.mode = data.photoEdit.mode;
+  const r = fit(new Uint8ClampedArray(out.art), new Uint8ClampedArray(out.ink), options);
   s.idx = toB64(r.idx); s.size = r.size; s.fits = r.fits; s.caption = out.caption; s.error = null;
   save();
   return r;
@@ -130,6 +133,7 @@ function drawEditor() {
   if (editing) {
     const edit = { ...PHOTO_DEFAULTS, ...s.photoEdit };
     for (const [key, selector] of Object.entries(photoInputs)) $(selector).value = edit[key];
+    $('#photoMode').value = edit.mode === 'poster' ? 'poster' : 'photo';
   }
 }
 
@@ -221,7 +225,7 @@ async function askClaude() {
 
 function setBusy(on, text = '') {
   busy = on; document.body.classList.toggle('busy', on); $('#busyText').textContent = text;
-  $('#photoControls').querySelectorAll('input, button').forEach((el) => { el.disabled = on; });
+  $('#photoControls').querySelectorAll('input, select, button').forEach((el) => { el.disabled = on; });
 }
 
 // ---------- day facts ----------
@@ -307,6 +311,7 @@ async function boot() {
   for (const [key, selector] of Object.entries(photoInputs)) {
     $(selector).oninput = (e) => updatePhoto(key, Number(e.target.value));
   }
+  $('#photoMode').onchange = (e) => updatePhoto('mode', e.target.value);
   $('#resetPhoto').onclick = () => {
     slots[current].photoEdit = { ...PHOTO_DEFAULTS };
     schedulePhotoRender(current); drawEditor();

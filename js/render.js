@@ -84,12 +84,13 @@ function despeckle(idx) {
   }
 }
 
-/** Dither art + stamp ink, raising the run penalty until the slide fits a slot. */
+/** Map art + stamp ink, raising the run penalty until the slide fits a slot. */
 export function fit(artRgba, inkRgba, opts = {}) {
   const lambdas = [0, 0.1, 0.2, 0.35, 0.55, 0.8, 1.1, 1.5, 2, 3];
+  const options = opts.mode === 'poster' ? { ...opts, strength: 0 } : opts;
   let idx, size, lambda;
   for (lambda of lambdas) {
-    idx = artRgba ? dither(artRgba, { ...opts, lambda }) : new Uint8Array(N).fill(1);
+    idx = artRgba ? dither(artRgba, { ...options, lambda }) : new Uint8Array(N).fill(1);
     if (inkRgba) stamp(idx, inkRgba);
     size = encodedSize(idx);
     if (size <= SLOT_BUDGET || !artRgba) break;

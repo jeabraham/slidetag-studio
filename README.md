@@ -20,9 +20,10 @@ then send them to the tag over Bluetooth straight from your phone.
 3. Close the Kodak Memory Link app, press the tag's button, tap **Send to keys** and pick the tag (`MS01-Find My`).
 
 To edit a photo, choose **Photo** under Darkroom presets. Drag the preview or use the position and zoom sliders to frame it;
-adjust brightness, contrast and saturation to taste. Adjustments are saved per frame in this browser. The preview shows the
-six-ink image after it has been fitted to the tag's storage limit; the physical colors may look different. Imported photos
-are resized and compressed to fit browser storage, so extreme zoom may reveal some softness.
+adjust brightness, contrast and saturation to taste. Choose **Photo** for dithered tones or **Poster** for flat ink colors
+without dithering. Adjustments and style are saved per frame in this browser. The preview shows the six-ink image after it
+has been fitted to the tag's storage limit; fitting may reduce detail, and the physical colors may look different. Imported
+photos are resized and compressed to fit browser storage, so extreme zoom may reveal some softness.
 
 **Sending replaces every photo on the tag.** Find My pairing is not touched.
 If sending stops, the **Send log** below the frame code opens with the failed step and the number of frames the tag

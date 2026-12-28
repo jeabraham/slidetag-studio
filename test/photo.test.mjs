@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES } from '../js/templates.js';
-import { dither } from '../js/render.js';
-import { PANEL, SIZE } from '../js/protocol.js';
+import { dither, fit, previewData } from '../js/render.js';
+import { encodedSize, PANEL, SIZE, SLOT_BUDGET } from '../js/protocol.js';
 
 const photoCode = TEMPLATES.find((t) => t.id === 'photo').code;
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -43,4 +43,35 @@ test('brightness is neutral by default and changes the rendered inks', () => {
   const dark = dither(rgba, { brightness: 0.5 });
   const lightness = (idx) => idx.reduce((sum, i) => sum + PANEL[i][0] + PANEL[i][1] + PANEL[i][2], 0);
   assert.ok(lightness(dark) < lightness(neutral));
+});
+
+test('poster mode maps a flat color to one ink while photo mode keeps dithered tones', () => {
+  const rgba = new Uint8ClampedArray(SIZE * SIZE * 4);
+  for (let i = 0; i < rgba.length; i += 4) rgba.set([128, 128, 128, 255], i);
+  const poster = fit(rgba, null, { mode: 'poster' });
+  const photo = fit(rgba, null, { mode: 'photo' });
+  assert.equal(new Set(poster.idx).size, 1);
+  assert.ok(new Set(photo.idx).size > 1);
+  assert.deepEqual(fit(rgba, null).idx, photo.idx);
+  assert.equal(poster.lambda, 0);
+});
+
+test('poster preview reflects fitted six-ink output and preserves the crisp ink layer', () => {
+  const rgba = new Uint8ClampedArray(SIZE * SIZE * 4);
+  const ink = new Uint8ClampedArray(rgba.length);
+  let state = 123456;
+  for (let i = 0; i < rgba.length; i += 4) {
+    state = (1664525 * state + 1013904223) >>> 0;
+    rgba.set([state & 255, (state >>> 8) & 255, (state >>> 16) & 255, i % 16 ? 255 : 0], i);
+  }
+  ink.set([255, 0, 0, 255], 0);
+  const result = fit(rgba, ink, { mode: 'poster', brightness: 1.2, contrast: 0.8, saturation: 0.5 });
+  assert.equal(result.idx[0], 3);
+  assert.equal(result.size, encodedSize(result.idx));
+  assert.equal(result.fits, result.size <= SLOT_BUDGET);
+  assert.ok(result.idx.every((i) => i >= 0 && i < PANEL.length));
+  const preview = previewData(result.idx, { data: new Uint8ClampedArray(rgba.length) }).data;
+  for (let i = 0; i < result.idx.length; i++) {
+    assert.deepEqual(Array.from(preview.subarray(i * 4, i * 4 + 4)), [...PANEL[result.idx[i]], 255]);
+  }
 });

@@ -2,8 +2,9 @@
 
 ## Current state
 
-Photos can be cropped, zoomed and adjusted for brightness, contrast and saturation per frame. The photo area is 240 x 200
-with the film frame or 240 x 240 without it. The renderer uses serpentine Floyd-Steinberg error diffusion against six
+Photos can be cropped, zoomed and adjusted for brightness, contrast and saturation per frame. Photo mode uses serpentine
+Floyd-Steinberg error diffusion; Poster mode maps without error diffusion. The photo area is 240 x 200
+with the film frame or 240 x 240 without it. Both modes map against six
 panel inks: black, white, yellow, red, blue and green. `js/protocol.js` holds the device codes and approximate preview
 colors; they are not a guarantee of how a physical panel will look.
 
@@ -13,14 +14,10 @@ film/ink layer. Other templates and custom or Claude-generated frames must retai
 
 ## Incremental work
 
-1. **Poster and Photo modes:** Add a per-photo choice between nearest-ink mapping with no error diffusion for flatter
-   regions (Poster) and the existing dithered rendering (Photo). Default to Photo for existing frames. Persist the choice,
-   provide a reset, and show the final fitted preview. Do not promise that nearest-ink mapping alone yields large,
-   smoothly segmented regions.
-2. **Adjustable texture:** Add dither strength for Photo and optional smoothing before palette mapping. Make smoothing
+1. **Adjustable texture:** Add dither strength for Photo and optional smoothing before palette mapping. Make smoothing
    distinct from resampling; start with a small, bounded blur and assess whether an edge-preserving option is worthwhile.
    Avoid adding controls until their effect can be seen clearly at 240 pixels.
-3. **Evaluate color matching:** Compare existing RGB-distance matching with a perceptual alternative such as CIE Lab on
+2. **Evaluate color matching:** Compare existing RGB-distance matching with a perceptual alternative such as CIE Lab on
    portraits, landscapes, gradients and saturated colors. Assess actual tag output as well as the approximate preview;
    change defaults only if it reliably improves results. Consider presets after comparing real photos.
 
@@ -31,7 +28,7 @@ film/ink layer. Other templates and custom or Claude-generated frames must retai
 - Test neutral and extreme adjustment values, transparent inputs, image edges, and outputs that exceed the size budget.
   Keep the existing clear failure path if a slide cannot fit.
 - Exercise the editor in Chrome and send representative images to a physical tag. Compare gradients, skin tones,
-  edges, flat areas and file size; document any preview-versus-panel differences. No network service is needed to edit.
+  edges, flat areas and file size; document any preview-versus-panel differences. Keep photo processing in the browser.
 
 ## References
 
