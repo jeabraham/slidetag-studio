@@ -97,6 +97,7 @@ body.busy .primary, body.busy .send { opacity: .5; pointer-events: none; }
 .photo-controls[hidden] { display: none; }
 .photo-controls h2 { margin: 0; }
 .photo-controls label { display: grid; gap: 3px; font-size: 14px; color: var(--muted); }
+.photo-controls label[hidden] { display: none; }
 .photo-controls input[type="range"] { padding: 0; accent-color: var(--yellow); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }

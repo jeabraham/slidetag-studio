@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES } from '../js/templates.js';
-import { dither, fit, previewData } from '../js/render.js';
+import { dither, fit, previewData, smoothArt } from '../js/render.js';
 import { encodedSize, PANEL, SIZE, SLOT_BUDGET } from '../js/protocol.js';
 
 const photoCode = TEMPLATES.find((t) => t.id === 'photo').code;
@@ -74,4 +74,35 @@ test('poster preview reflects fitted six-ink output and preserves the crisp ink 
   for (let i = 0; i < result.idx.length; i++) {
     assert.deepEqual(Array.from(preview.subarray(i * 4, i * 4 + 4)), [...PANEL[result.idx[i]], 255]);
   }
+});
+
+test('poster smoothing reduces speckles from noisy colors near an ink boundary', () => {
+  const rgba = new Uint8ClampedArray(SIZE * SIZE * 4);
+  let state = 123456;
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    state = (1664525 * state + 1013904223) >>> 0;
+    const v = (x < SIZE / 2 ? 110 : 150) + ((state >>> 24) % 70) - 35;
+    rgba.set([v, v, v, 255], 4 * (y * SIZE + x));
+  }
+  const unsmoothed = fit(rgba, null, { mode: 'poster', smoothing: 0 });
+  const smoothed = fit(rgba, null, { mode: 'poster', smoothing: 2 });
+  const transitions = (idx) => {
+    let n = 0;
+    for (let y = 0; y < SIZE; y++) for (let x = 1; x < SIZE; x++) {
+      if (idx[y * SIZE + x] !== idx[y * SIZE + x - 1]) n++;
+    }
+    return n;
+  };
+  assert.ok(transitions(smoothed.idx) < transitions(unsmoothed.idx) * 0.5);
+  assert.notEqual(smoothed.idx[SIZE * 120 + 20], smoothed.idx[SIZE * 120 + 220]);
+  assert.deepEqual(fit(rgba, null, { mode: 'photo', smoothing: 5 }).idx, fit(rgba, null).idx);
+});
+
+test('poster smoothing composites transparent pixels as white before blurring', () => {
+  const rgba = new Uint8ClampedArray(SIZE * SIZE * 4);
+  rgba.set([0, 0, 0, 255], 0);
+  const out = smoothArt(rgba, 1);
+  assert.deepEqual(Array.from(out.subarray(0, 4)), [142, 142, 142, 255]);
+  assert.deepEqual(Array.from(out.subarray((SIZE + 1) * 4, (SIZE + 1) * 4 + 4)), [227, 227, 227, 255]);
+  assert.deepEqual(Array.from(out.subarray((2 * SIZE + 2) * 4, (2 * SIZE + 2) * 4 + 4)), [255, 255, 255, 255]);
 });

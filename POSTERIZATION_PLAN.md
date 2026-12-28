@@ -3,7 +3,7 @@
 ## Current state
 
 Photos can be cropped, zoomed and adjusted for brightness, contrast and saturation per frame. Photo mode uses serpentine
-Floyd-Steinberg error diffusion; Poster mode maps without error diffusion. The photo area is 240 x 200
+Floyd-Steinberg error diffusion; Poster mode smooths the source with an adjustable blur and maps without error diffusion. The photo area is 240 x 200
 with the film frame or 240 x 240 without it. Both modes map against six
 panel inks: black, white, yellow, red, blue and green. `js/protocol.js` holds the device codes and approximate preview
 colors; they are not a guarantee of how a physical panel will look.
@@ -14,9 +14,8 @@ film/ink layer. Other templates and custom or Claude-generated frames must retai
 
 ## Incremental work
 
-1. **Adjustable texture:** Add dither strength for Photo and optional smoothing before palette mapping. Make smoothing
-   distinct from resampling; start with a small, bounded blur and assess whether an edge-preserving option is worthwhile.
-   Avoid adding controls until their effect can be seen clearly at 240 pixels.
+1. **Adjustable texture:** Consider dither strength for Photo and evaluate whether edge-preserving smoothing improves
+   on Poster's box blur. Avoid adding controls until their effect can be seen clearly at 240 pixels.
 2. **Evaluate color matching:** Compare existing RGB-distance matching with a perceptual alternative such as CIE Lab on
    portraits, landscapes, gradients and saturated colors. Assess actual tag output as well as the approximate preview;
    change defaults only if it reliably improves results. Consider presets after comparing real photos.

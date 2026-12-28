@@ -19,9 +19,9 @@ let slots = store.get('sts.slots', null) || Array.from({ length: COUNT }, (_, i)
 let current = 0, day = 'today', facts = null, busy = false;
 const photos = {}; // slot -> ImageBitmap (rebuilt from stored data URLs)
 const PHOTO_CODE = TEMPLATES.find((t) => t.id === 'photo').code;
-const PHOTO_DEFAULTS = { zoom: 1, x: 0, y: 0, brightness: 1, contrast: 1, saturation: 1, mode: 'photo' };
+const PHOTO_DEFAULTS = { zoom: 1, x: 0, y: 0, brightness: 1, contrast: 1, saturation: 1, mode: 'photo', smoothing: 2 };
 const photoInputs = { zoom: '#photoZoom', x: '#photoX', y: '#photoY', brightness: '#photoBrightness',
-  contrast: '#photoContrast', saturation: '#photoSaturation' };
+  contrast: '#photoContrast', saturation: '#photoSaturation', smoothing: '#photoSmoothing' };
 const revisions = Array(COUNT).fill(0), timers = Array(COUNT), pending = new Set();
 let drag = null;
 
@@ -57,7 +57,10 @@ async function render(i, revision) {
   if (revision !== revisions[i]) return;
   const options = { ...out.dither };
   delete options.mode;
-  if (s.code === PHOTO_CODE && data.photo) options.mode = data.photoEdit.mode;
+  if (s.code === PHOTO_CODE && data.photo) {
+    options.mode = data.photoEdit.mode;
+    options.smoothing = data.photoEdit.smoothing;
+  }
   const r = fit(new Uint8ClampedArray(out.art), new Uint8ClampedArray(out.ink), options);
   s.idx = toB64(r.idx); s.size = r.size; s.fits = r.fits; s.caption = out.caption; s.error = null;
   save();
@@ -134,6 +137,7 @@ function drawEditor() {
     const edit = { ...PHOTO_DEFAULTS, ...s.photoEdit };
     for (const [key, selector] of Object.entries(photoInputs)) $(selector).value = edit[key];
     $('#photoMode').value = edit.mode === 'poster' ? 'poster' : 'photo';
+    $('#posterSmoothing').hidden = edit.mode !== 'poster';
   }
 }
 
@@ -311,7 +315,10 @@ async function boot() {
   for (const [key, selector] of Object.entries(photoInputs)) {
     $(selector).oninput = (e) => updatePhoto(key, Number(e.target.value));
   }
-  $('#photoMode').onchange = (e) => updatePhoto('mode', e.target.value);
+  $('#photoMode').onchange = (e) => {
+    $('#posterSmoothing').hidden = e.target.value !== 'poster';
+    updatePhoto('mode', e.target.value);
+  };
   $('#resetPhoto').onclick = () => {
     slots[current].photoEdit = { ...PHOTO_DEFAULTS };
     schedulePhotoRender(current); drawEditor();

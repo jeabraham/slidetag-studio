@@ -21,7 +21,8 @@ then send them to the tag over Bluetooth straight from your phone.
 
 To edit a photo, choose **Photo** under Darkroom presets. Drag the preview or use the position and zoom sliders to frame it;
 adjust brightness, contrast and saturation to taste. Choose **Photo** for dithered tones or **Poster** for flat ink colors
-without dithering. Adjustments and style are saved per frame in this browser. The preview shows the six-ink image after it
+without dithering. Use **Poster smoothing** to reduce speckles and make larger flat areas; zero leaves the photo unsmoothed.
+Adjustments and style are saved per frame in this browser. The preview shows the six-ink image after it
 has been fitted to the tag's storage limit; fitting may reduce detail, and the physical colors may look different. Imported
 photos are resized and compressed to fit browser storage, so extreme zoom may reveal some softness.
 
